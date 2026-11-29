@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Censor 18+ — PlayGround</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="40" height="40">
+            <rect x="1.5" y="1.5" width="37" height="37" rx="11" fill="#1b1b20" stroke="#e23b3b" stroke-width="2"/>
+            <text x="20" y="26.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="800" fill="#ffffff">18+</text>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Censor 18+</h1>
+          <p>PlayGround.ru</p>
+        </div>
+      </div>
+
+      <label class="switch" title="Включить или выключить">
+        <input id="enabled" type="checkbox" role="switch" aria-label="Включить скрытие постов 18+">
+        <span class="track"><span class="thumb"></span></span>
+      </label>
+    </header>
+
+    <main>
+      <section class="panel" id="modePanel">
+        <div class="panel-head">
+          <span class="panel-title">Режим</span>
+          <span class="panel-note" id="modeNote">полное скрытие</span>
+        </div>
+
+        <div class="segmented" id="modeGroup" role="radiogroup" aria-label="Режим скрытия">
+          <button type="button" class="seg-btn is-active" data-mode="hide" role="radio" aria-checked="true">Скрывать</button>
+          <button type="button" class="seg-btn" data-mode="placeholder" role="radio" aria-checked="false">Заглушка</button>
+        </div>
+
+        <p class="hint" id="modeHint">Посты с тегом «Для взрослых 18+» полностью убираются из ленты.</p>
+      </section>
+
+      <section class="status" id="statusCard">
+        <div class="status-head">
+          <span>На этой странице</span>
+          <span class="status-dot" id="statusDot" aria-hidden="true"></span>
+        </div>
+        <div class="status-main">
+          <span class="status-number" id="count">—</span>
+          <span class="status-caption" id="countCaption">откройте playground.ru</span>
+        </div>
+        <div class="status-page" id="pageInfo">Нет доступа к странице</div>
+      </section>
+
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" id="revealBtn" disabled>Показать скрытые</button>
+        <button type="button" class="btn btn-solid" id="rescanBtn" disabled>
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M13.6 8a5.6 5.6 0 1 1-1.9-4.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M13.8 2.6v3.6h-3.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Проверить снова
+        </button>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span class="footer-dot" aria-hidden="true"></span>
+      Работает только на playground.ru
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

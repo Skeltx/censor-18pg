@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "Censor 18+ — PlayGround",
+  "version": "1.0.0",
+  "description": "Скрывает посты с тегом «Для взрослых 18+» на playground.ru.",
+  "homepage_url": "https://github.com/Skeltx/censor-18pg",
+  "developer": {
+    "name": "Skeltx",
+    "url": "https://github.com/Skeltx"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "censor-18pg@skeltx.github.io",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  },
+  "permissions": ["storage", "activeTab"],
+  "host_permissions": ["*://*.playground.ru/*"],
+  "content_scripts": [
+    {
+      "matches": ["*://*.playground.ru/*"],
+      "js": ["content.js"],
+      "css": ["styles.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Censor 18+ — PlayGround",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "48": "icons/icon-48.png",
+      "96": "icons/icon-96.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "icons": {
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
+  }
+}

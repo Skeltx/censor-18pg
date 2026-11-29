@@ -1,0 +1,9 @@
+# Сборки
+dist/
+web-ext-artifacts/
+*.zip
+
+# Зависимости и временные файлы
+node_modules/
+.DS_Store
+Thumbs.db

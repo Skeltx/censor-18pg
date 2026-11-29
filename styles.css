@@ -1,0 +1,172 @@
+/* Censor 18+ — PlayGround */
+
+.pg18-hidden {
+  display: none !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Компактная заглушка вместо карточки в ленте                         */
+/* ------------------------------------------------------------------ */
+
+.pg18-placeholder {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  margin: 8px 0;
+  padding: 13px 15px;
+  border: 1px dashed rgba(226, 59, 59, 0.45);
+  border-radius: 10px;
+  background: rgba(226, 59, 59, 0.05);
+  color: #2a2a30;
+  font: 500 14px/1.35 "Roboto Condensed", "Segoe UI", Arial, sans-serif;
+}
+
+.pg18-badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 7px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: #e23b3b;
+  color: #fff;
+  font: 800 13px/1 "Roboto Condensed", "Segoe UI", Arial, sans-serif;
+  letter-spacing: 0.2px;
+}
+
+.pg18-placeholder-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  opacity: 0.85;
+}
+
+.pg18-show-btn {
+  flex: 0 0 auto;
+  padding: 7px 13px;
+  border: 1px solid rgba(226, 59, 59, 0.55);
+  border-radius: 8px;
+  background: transparent;
+  color: #c62828;
+  font: 700 13px/1 "Roboto Condensed", "Segoe UI", Arial, sans-serif;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.pg18-show-btn:hover {
+  background: #e23b3b;
+  border-color: #e23b3b;
+  color: #fff;
+}
+
+.pg18-show-btn:focus-visible {
+  outline: 2px solid #e23b3b;
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Баннер на странице отдельного поста                                 */
+/* ------------------------------------------------------------------ */
+
+.pg18-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  margin: 16px 0;
+  padding: 18px 20px;
+  border: 1px solid rgba(226, 59, 59, 0.4);
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(226, 59, 59, 0.1), rgba(226, 59, 59, 0.025));
+  color: #2a2a30;
+  font: 500 14px/1.4 "Roboto Condensed", "Segoe UI", Arial, sans-serif;
+}
+
+.pg18-banner-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.pg18-banner-text strong {
+  font-size: 16px;
+  font-weight: 800;
+  color: #b31919;
+}
+
+.pg18-banner-text span {
+  opacity: 0.72;
+}
+
+/* ------------------------------------------------------------------ */
+/* Тёмная тема сайта                                                   */
+/* ------------------------------------------------------------------ */
+
+html[data-theme="dark"] .pg18-placeholder,
+html[data-theme="dark"] .pg18-banner {
+  color: #ececf1;
+  background: rgba(226, 59, 59, 0.1);
+  border-color: rgba(226, 59, 59, 0.5);
+}
+
+html[data-theme="dark"] .pg18-banner {
+  background: linear-gradient(135deg, rgba(226, 59, 59, 0.16), rgba(226, 59, 59, 0.04));
+}
+
+html[data-theme="dark"] .pg18-banner-text strong {
+  color: #ff8a8a;
+}
+
+html[data-theme="dark"] .pg18-show-btn {
+  color: #ff9a9a;
+  border-color: rgba(255, 138, 138, 0.5);
+}
+
+html[data-theme="dark"] .pg18-show-btn:hover {
+  background: #e23b3b;
+  border-color: #e23b3b;
+  color: #fff;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .pg18-placeholder,
+  html:not([data-theme="light"]) .pg18-banner {
+    color: #ececf1;
+    background: rgba(226, 59, 59, 0.1);
+    border-color: rgba(226, 59, 59, 0.5);
+  }
+
+  html:not([data-theme="light"]) .pg18-banner {
+    background: linear-gradient(135deg, rgba(226, 59, 59, 0.16), rgba(226, 59, 59, 0.04));
+  }
+
+  html:not([data-theme="light"]) .pg18-banner-text strong {
+    color: #ff8a8a;
+  }
+
+  html:not([data-theme="light"]) .pg18-show-btn {
+    color: #ff9a9a;
+    border-color: rgba(255, 138, 138, 0.5);
+  }
+}
+
+@media (max-width: 600px) {
+  .pg18-placeholder,
+  .pg18-banner {
+    gap: 9px;
+    padding: 12px;
+  }
+
+  .pg18-banner-text strong {
+    font-size: 15px;
+  }
+
+  .pg18-banner-text span {
+    display: none;
+  }
+}
