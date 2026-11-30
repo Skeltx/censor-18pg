@@ -3,6 +3,12 @@ dist/
 web-ext-artifacts/
 *.zip
 
+# Ключи AMO
+.amo-keys.json
+
+# Личные кадры с открытым 18+ контентом — в публичный репозиторий не кладём
+screenshots/02-placeholder.jpg
+
 # Зависимости и временные файлы
 node_modules/
 .DS_Store

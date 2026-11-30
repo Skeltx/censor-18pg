@@ -5,6 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-e23b3b.svg)](LICENSE)
 ![Manifest V3](https://img.shields.io/badge/manifest-v3-e23b3b)
 ![Firefox 142+](https://img.shields.io/badge/firefox-142%2B-e23b3b)
+[![Mozilla Add-ons](https://img.shields.io/badge/Mozilla%20Add--ons-censor--18pg-e23b3b)](https://addons.mozilla.org/firefox/addon/censor-18pg/)
 
 ## Что делает
 
@@ -19,7 +20,7 @@
 
 ## Установка
 
-**Из каталога Mozilla Add-ons** — ссылка появится здесь после публикации.
+**Из каталога Mozilla Add-ons** — [addons.mozilla.org/firefox/addon/censor-18pg](https://addons.mozilla.org/firefox/addon/censor-18pg/) (первая версия на ревью у Mozilla).
 
 **Временная (для разработки):**
 
@@ -43,6 +44,28 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```powershell
 npx web-ext lint --source-dir .
 ```
+
+## Публикация в AMO
+
+Первый листинг создаётся скриптом `tools/publish-amo.mjs` через Add-on Submission API v5
+(он сам загружает `.xpi`, прогоняет валидатор и заполняет карточку).
+
+1. Сгенерируйте ключи: [Developer Hub → API Keys](https://addons.mozilla.org/developers/addon/api/key/).
+2. Положите их в `.amo-keys.json` в корне проекта (файл в `.gitignore`):
+
+```json
+{ "issuer": "user:12345678:123", "secret": "ваш-secret" }
+```
+
+3. Запустите:
+
+```powershell
+node tools/publish-amo.mjs             # создать листинг и отправить на ревью
+node tools/publish-amo.mjs --validate  # только проверка файла валидатором AMO
+```
+
+Для новой версии поднимите `version` в `manifest.json`, пересоберите `.xpi` и запустите скрипт снова —
+он создаст новую версию у существующего аддона.
 
 ## Структура
 
@@ -74,7 +97,7 @@ screenshots/           скриншоты для карточки в AMO
 </div>
 ```
 
-Расширение ищет ссылки, у которых путь заканчивается на `/file/adult` (подходит и `/resident_evil_2/file/adult`), внутри `.post-metadata` карточки или `.article-content-prefooter .tags-cloud` страницы поста. Ссылка на `/file/adult` в шапке сайта и облаке тегов не затрагивается.
+Расширение ищет ссылки, у которых путь заканчивается на `/file/adult` (подходит и `/resident_evil_2/file/adult`), внутри `.post-metadata` карточки или в подвале страницы поста — но только в `.active-categories-list` (собственные категории поста). Полный справочник категорий игры (`.full-categories-list`) игнорируется: в нём ссылка `/file/adult` есть всегда, и без этого исключения скрывался бы любой открытый пост. Ссылка на `/file/adult` в шапке сайта и облаке тегов не затрагивается.
 
 ## Ограничения
 

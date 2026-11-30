@@ -246,13 +246,19 @@
 
     cleanupRecords();
 
-    // Отдельная страница поста: .post.post-full > article + теги в подвале.
+    // Отдельная страница поста: .post.post-full > article.
+    // В подвале есть два облака: .active-categories-list — собственные категории
+    // поста, и .full-categories-list — полный справочник категорий игры, где
+    // всегда есть ссылка /game/file/adult. Второе учитывать нельзя, иначе
+    // скрывается любой пост на странице.
     document.querySelectorAll('.post-full').forEach((post) => {
       if (hiddenEls.has(post)) return;
 
-      const tag = findAdultTag(
+      const tagLinks = Array.from(
         post.querySelectorAll('.article-content-prefooter .tags-cloud a[href]')
-      );
+      ).filter((link) => !link.closest('.full-categories-list'));
+
+      const tag = findAdultTag(tagLinks);
       if (tag) {
         hideFullPost(post);
         hiddenEls.add(post);
