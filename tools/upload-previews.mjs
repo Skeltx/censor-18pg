@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
- * Загружает превью (скриншоты) в карточку расширения на addons.mozilla.org.
+ * Загружает превью (скриншоты) в карточку расширения на addons.mozilla.org
+ * и выставляет их порядок.
  *
  *   node tools/upload-previews.mjs
  *
  * Ключи берутся из .amo-keys.json (в .gitignore) или из AMO_JWT_ISSUER / AMO_JWT_SECRET.
- * Превью добавляются по одному: сначала картинка (multipart), затем подпись (JSON).
+ * Повторный запуск безопасен: уже загруженные кадры (по совпадению подписи) пропускаются.
  */
 
 import { createHmac, randomUUID } from 'node:crypto';
@@ -19,10 +20,15 @@ const API = 'https://addons.mozilla.org/api/v5';
 const KEYS_FILE = path.join(ROOT, '.amo-keys.json');
 const GUID = 'censor-18pg@skeltx.github.io';
 
+/** Порядок в массиве = порядок превью в карточке. */
 const PREVIEWS = [
   {
     file: 'screenshots/01-feed.jpg',
     caption: 'Лента: посты с тегом «Для взрослых 18+» скрыты, счётчик — в левом нижнем углу.',
+  },
+  {
+    file: 'screenshots/02-placeholder.jpg',
+    caption: 'Режим «Заглушка»: вместо поста компактная плашка с кнопкой «Показать».',
   },
   {
     file: 'screenshots/03-post.jpg',
@@ -30,6 +36,7 @@ const PREVIEWS = [
   },
 ];
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const b64 = (value) => Buffer.from(value).toString('base64url');
 
 function makeJwt(issuer, secret) {
@@ -55,48 +62,47 @@ async function api(pathname, { token, method = 'GET', body, form } = {}) {
   const headers = { Authorization: `JWT ${token}`, Accept: 'application/json' };
   if (body) headers['Content-Type'] = 'application/json';
 
-  for (let attempt = 1; ; attempt++) {
-    const response = await fetch(API + pathname, {
-      method,
-      headers,
-      body: form ?? (body ? JSON.stringify(body) : undefined),
-    });
+  const response = await fetch(API + pathname, {
+    method,
+    headers,
+    body: form ?? (body ? JSON.stringify(body) : undefined),
+  });
 
-    const text = await response.text();
-    let data = null;
-    try {
-      data = text ? JSON.parse(text) : null;
-    } catch {
-      data = text;
-    }
-
-    // AMO троттлит запросы: ждём и повторяем.
-    if (response.status === 429 && attempt <= 3) {
-      const retryAfter = Number(response.headers.get('retry-after')) || 15;
-      console.log(`  лимит запросов, пауза ${retryAfter} с…`);
-      await new Promise((resolve) => setTimeout(resolve, retryAfter * 1000));
-      continue;
-    }
-
-    if (!response.ok) {
-      const detail = data && typeof data === 'object' ? JSON.stringify(data, null, 2) : text;
-      throw new Error(`${method} ${pathname} → ${response.status}\n${detail}`);
-    }
-    return data;
+  const text = await response.text();
+  let data = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = text;
   }
+
+  if (!response.ok) {
+    if (response.status === 429) {
+      const retryAfter = Number(response.headers.get('retry-after')) || 0;
+      throw new Error(
+        `AMO ограничил частоту запросов. Повторите через ~${Math.ceil(retryAfter / 60)} мин.`
+      );
+    }
+    const detail = data && typeof data === 'object' ? JSON.stringify(data, null, 2) : text;
+    throw new Error(`${method} ${pathname} → ${response.status}\n${detail}`);
+  }
+  return data;
 }
 
 async function main() {
   const { issuer, secret } = await loadKeys();
   const token = makeJwt(issuer, secret);
 
-  const addon = await api(`/addons/addon/${encodeURIComponent(GUID)}/`, { token });
-  const existing = new Set((addon.previews ?? []).map((p) => p.image_url));
+  const addon = await api(`/addons/addon/${encodeURIComponent(GUID)}/?lang=ru`, { token });
   console.log(`Аддон: ${addon.slug} (id ${addon.id}), превью сейчас: ${addon.previews?.length ?? 0}`);
 
-  for (const [index, preview] of PREVIEWS.entries()) {
-    if (index < (addon.previews?.length ?? 0)) {
-      console.log(`Уже загружено: ${preview.file}`);
+  const uploaded = new Map();
+
+  for (const [position, preview] of PREVIEWS.entries()) {
+    const already = (addon.previews ?? []).find((p) => p.caption?.ru === preview.caption);
+    if (already) {
+      uploaded.set(preview.caption, already);
+      console.log(`Уже загружено: ${preview.file} (id ${already.id})`);
       continue;
     }
 
@@ -109,7 +115,7 @@ async function main() {
     const bytes = await readFile(filePath);
     const form = new FormData();
     form.append('image', new Blob([bytes], { type: 'image/jpeg' }), path.basename(filePath));
-    form.append('position', String(index));
+    form.append('position', String(position));
 
     const created = await api(`/addons/addon/${addon.id}/previews/`, {
       token,
@@ -117,17 +123,35 @@ async function main() {
       form,
     });
 
-    await api(`/addons/addon/${addon.id}/previews/${created.id}/`, {
+    // AMO обрабатывает картинку асинхронно: без паузы PATCH подписи может не примениться.
+    await sleep(2500);
+
+    const patched = await api(`/addons/addon/${addon.id}/previews/${created.id}/`, {
       token,
       method: 'PATCH',
-      body: { caption: { ru: preview.caption } },
+      body: { caption: { ru: preview.caption }, position },
     });
 
-    console.log(`Загружено: ${preview.file} → id ${created.id}`);
+    uploaded.set(preview.caption, patched);
+    console.log(`Загружено: ${preview.file} → id ${patched.id}`);
   }
 
-  const updated = await api(`/addons/addon/${encodeURIComponent(GUID)}/`, { token });
-  console.log(`Итого превью: ${updated.previews?.length ?? 0}`);
+  // Выравниваем порядок на случай, если кадры добавлялись по одному.
+  for (const [position, preview] of PREVIEWS.entries()) {
+    const item = uploaded.get(preview.caption);
+    if (!item || item.position === position) continue;
+    await api(`/addons/addon/${addon.id}/previews/${item.id}/`, {
+      token,
+      method: 'PATCH',
+      body: { position },
+    });
+    console.log(`Позиция ${position}: id ${item.id}`);
+  }
+
+  const updated = await api(`/addons/addon/${encodeURIComponent(GUID)}/?lang=ru`, { token });
+  const list = (updated.previews ?? []).sort((a, b) => a.position - b.position);
+  console.log(`Итого превью: ${list.length}`);
+  for (const p of list) console.log(`  ${p.position}: ${p.caption?.ru ?? '(без подписи)'}`);
 }
 
 main().catch((error) => {
